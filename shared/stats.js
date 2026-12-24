@@ -1,0 +1,14 @@
+import { esc } from './util.js';
+const host = (h, d) => { h = String(h || '').trim().replace(/^https?:\/\//, '').replace(/\/+$/, ''); return /^[\w.-]+(:\d+)?(\/[\w./-]*)?$/.test(h) ? h : d; };
+export const STATS = { ga: ['Google Analytics', 'Measurement ID', 'G-XXXXXXX'], plausible: ['Plausible', 'Domain', 'example.com', 1], matomo: ['Matomo', 'Site ID', '1', 2], fathom: ['Fathom', 'Site ID', 'ABCDEFGH'], umami: ['Umami', 'Website ID', '', 1], goat: ['GoatCounter', 'Code', 'mysite'], cf: ['Cloudflare Web Analytics', 'Token', ''], simple: ['Simple Analytics', 'Nothing needed', ''], meta: ['Meta Pixel', 'Pixel ID', ''], pin: ['Pinterest Tag', 'Tag ID', ''] };
+export function statsCode(list = []) {
+  let o = ''; for (const x of list) { const id = String(x.id || '').trim(); if (id && !/^[\w.-]+$/.test(id)) continue; if (!id && x.kind !== 'simple') continue; const i = esc(id);
+    o += '\n' + ({ ga: () => `<script async src="https://www.googletagmanager.com/gtag/js?id=${i}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${i}')</script>`,
+      plausible: () => `<script defer data-domain="${i}" src="https://${host(x.host, 'plausible.io')}/js/script.js"></script>`,
+      matomo: () => (host(x.host, '') ? `<script>var _paq=window._paq=window._paq||[];_paq.push(['trackPageView']);_paq.push(['enableLinkTracking']);(function(){var u='https://${host(x.host, '')}/';_paq.push(['setTrackerUrl',u+'matomo.php']);_paq.push(['setSiteId','${i}'])})()</script><script async src="https://${host(x.host, '')}/matomo.js"></script>` : ''),
+      fathom: () => `<script src="https://cdn.usefathom.com/script.js" data-site="${i}" defer></script>`, umami: () => `<script defer src="https://${host(x.host, 'cloud.umami.is')}/script.js" data-website-id="${i}"></script>`,
+      goat: () => `<script data-goatcounter="https://${i}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>`, cf: () => `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${i}"}'></script>`, simple: () => '<script async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>',
+      meta: () => `<script>!function(f,b){if(f.fbq)return;var n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};f._fbq=n;n.push=n;n.loaded=true;n.version='2.0';n.queue=[];fbq('init','${i}');fbq('track','PageView')}(window,document)</script><script async src="https://connect.facebook.net/en_US/fbevents.js"></script>`,
+      pin: () => `<script>!function(e){if(!e.pintrk){e.pintrk=function(){e.pintrk.queue.push(Array.prototype.slice.call(arguments))};var n=e.pintrk;n.queue=[],n.version='3.0'}}(window);pintrk('load','${i}');pintrk('page')</script><script async src="https://s.pinimg.com/ct/core.js"></script>` }[x.kind]?.() || ''); }
+  return o;
+}

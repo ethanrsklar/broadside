@@ -1,0 +1,7 @@
+// A small static server for running Broadside on your own computer: npm start
+import http from 'node:http'; import fs from 'node:fs/promises'; import path from 'node:path';
+const root = path.resolve(process.argv[2] || path.join(import.meta.dirname, '..')), port = +(process.env.PORT || 4173);
+const T = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', json: 'application/json', woff2: 'font/woff2', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', txt: 'text/plain; charset=utf-8', xml: 'application/xml', mp4: 'video/mp4', mp3: 'audio/mpeg' };
+http.createServer(async (q, r) => {
+  try { let p = path.normalize(path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname))); if (p !== root && !p.startsWith(root + path.sep)) throw 0; if ((await fs.stat(p)).isDirectory()) { if (!q.url.split('?')[0].endsWith('/')) { r.writeHead(301, { Location: q.url.split('?')[0] + '/' }).end(); return; } p = path.join(p, 'index.html'); } const b = await fs.readFile(p); r.writeHead(200, { 'Content-Type': T[path.extname(p).slice(1)] || 'application/octet-stream', 'Cache-Control': 'no-cache' }).end(b); } catch { const b = await fs.readFile(path.join(root, '404.html')).catch(() => 'Not found'); r.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' }).end(b); }
+}).listen(port, '127.0.0.1', () => console.log(`Broadside is running at http://localhost:${port}`));

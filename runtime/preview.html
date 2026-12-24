@@ -1,0 +1,5 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Preview</title></head><body><script>
+// Runs in a sandboxed frame with no access to the builder. Takes one page from the window that opened it.
+addEventListener('message', function take(e) { if (e.source !== parent || typeof e.data !== 'string') return; removeEventListener('message', take); window.BROADSIDE_PREVIEW = true; document.open(); document.write(e.data); document.close(); });
+parent.postMessage('ready', '*');
+</script></body></html>

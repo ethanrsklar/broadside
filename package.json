@@ -1,0 +1,13 @@
+{
+  "name": "broadside",
+  "version": "1.0.0",
+  "description": "Free, open source builder for one-page websites. Export a zip or publish to your own GitHub Pages.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test test/*.test.js"
+  }
+}
